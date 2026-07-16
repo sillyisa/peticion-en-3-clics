@@ -71,24 +71,3 @@ exports.crearApoyo = (req, res) => {
     }
   );
 };
-
-  const fecha = new Date().toISOString();
-
-  db.run(
-    "INSERT INTO apoyos (causa_id, nombre, comentario, fecha) VALUES (?, ?, ?, ?)",
-    [causa_id, nombre, comentario || "", fecha],
-    function (err) {
-      if (err) {
-        return res.status(500).json({
-          ok: false,
-          error: "Error registrando apoyo"
-        });
-      }
-
-      res.status(201).json({
-        ok: true,
-        mensaje: "Apoyo registrado correctamente",
-        id: this.lastID
-      });
-    }
-  );
