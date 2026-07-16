@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { notificarNuevoApoyo } = require("../services/notificacion.service");
 
 exports.listarApoyosPorCausa = (req, res) => {
   const { causaId } = req.params;
@@ -46,6 +47,44 @@ exports.crearApoyo = (req, res) => {
         });
       }
 
+      const apoyoId = this.lastID;
+
+      notificarNuevoApoyo({ causaId: causa_id })
+        .then((resultadoNotificacion) => {
+          return res.status(201).json({
+            ok: true,
+            mensaje: "Apoyo registrado correctamente",
+            id: apoyoId,
+            notificacion: resultadoNotificacion
+          });
+        })
+        .catch(() => {
+          return res.status(201).json({
+            ok: true,
+            mensaje: "Apoyo registrado correctamente. No se pudo notificar a n8n.",
+            id: apoyoId,
+            notificacion: {
+              ok: false
+            }
+          });
+        });
+    }
+  );
+};
+
+  const fecha = new Date().toISOString();
+
+  db.run(
+    "INSERT INTO apoyos (causa_id, nombre, comentario, fecha) VALUES (?, ?, ?, ?)",
+    [causa_id, nombre, comentario || "", fecha],
+    function (err) {
+      if (err) {
+        return res.status(500).json({
+          ok: false,
+          error: "Error registrando apoyo"
+        });
+      }
+
       res.status(201).json({
         ok: true,
         mensaje: "Apoyo registrado correctamente",
@@ -53,4 +92,3 @@ exports.crearApoyo = (req, res) => {
       });
     }
   );
-};
